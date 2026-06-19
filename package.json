@@ -1,0 +1,33 @@
+{
+  "name": "legal-voice-agent",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "sheet:setup": "node --env-file=.env.local scripts/setup-and-seed-sheets.mjs",
+    "seed:examples": "node --env-file=.env.local scripts/seed-example-data.mjs",
+    "seed:reset": "node --env-file=.env.local scripts/reset-and-seed-sheets.mjs"
+  },
+  "dependencies": {
+    "@elevenlabs/client": "^1.9.0",
+    "googleapis": "^171.4.0",
+    "next": "16.2.6",
+    "next-auth": "^5.0.0-beta.31",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/google.maps": "^3.64.1",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.6",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
