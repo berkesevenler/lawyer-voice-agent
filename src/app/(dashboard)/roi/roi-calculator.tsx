@@ -93,18 +93,20 @@ export function RoiCalculator() {
   const [callsPerDay, setCallsPerDay] = useState("45");
   const [affectedPct, setAffectedPct] = useState("25");
   const [mandateValue, setMandateValue] = useState("2500");
-  const [conversionRate, setConversionRate] = useState("18");
+  const [conversionRate, setConversionRate] = useState("5");
   const [monthlyAgentPrice, setMonthlyAgentPrice] = useState(String(APP.pricing.monthlyEur));
 
   const result = useMemo(() => {
-    const monthlyAffectedCalls = parseNum(callsPerDay, 45) * 22 * pct(affectedPct, 25);
-    const monthlyCostOfProblem = monthlyAffectedCalls * parseNum(mandateValue, 2500) * pct(conversionRate, 18);
+    const monthlyAffectedCalls = parseNum(callsPerDay, 45) * 20 * pct(affectedPct, 25);
+    const monthlyLostMandates = monthlyAffectedCalls * pct(conversionRate, 5);
+    const monthlyRevenueLost = monthlyLostMandates * parseNum(mandateValue, 2500);
     const monthlyPrice = parseNum(monthlyAgentPrice, APP.pricing.monthlyEur, true);
-    const roi = monthlyPrice > 0 ? monthlyCostOfProblem / monthlyPrice : 0;
+    const roi = monthlyPrice > 0 ? monthlyRevenueLost / monthlyPrice : 0;
 
     return {
       monthlyAffectedCalls,
-      monthlyCostOfProblem,
+      monthlyLostMandates,
+      monthlyRevenueLost,
       monthlyPrice,
       roi,
     };
@@ -120,9 +122,9 @@ export function RoiCalculator() {
       </div>
 
       <section className="rounded-xl border border-gray-200 bg-white p-6">
-        <h2 className="text-sm font-semibold text-gray-900">Monatliche Problemkosten</h2>
+        <h2 className="text-sm font-semibold text-gray-900">Monatlicher Umsatzverlust</h2>
         <p className="mt-1 text-sm text-gray-500">
-          Formel: Anrufe pro Tag × 22 Arbeitstage × betroffener Anteil × Ø Mandatswert × Abschlussquote.
+          Formel: Betroffene Anrufe × Abschlussquote = verlorene Mandate. Verlorene Mandate × Ø Mandatswert = Umsatzverlust.
         </p>
         <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           <Field
@@ -147,14 +149,14 @@ export function RoiCalculator() {
           />
           <Field
             label="Abschlussquote"
-            help="Anteil der betroffenen Anrufe, die bei guter Annahme und Nachbearbeitung zu einem Mandat werden."
+            help="Realistischer Anteil der betroffenen Anrufe, aus denen bei guter Annahme und Nachbearbeitung tatsächlich ein Mandat geworden wäre."
             value={conversionRate}
             suffix="%"
             onChange={setConversionRate}
           />
           <Field
             label="Monatlicher Agentenpreis"
-            help="Monatliche Kosten des KI-Agenten. Der ROI ist Problemkosten geteilt durch diesen Preis."
+            help="Monatliche Kosten des KI-Agenten. Der ROI ist Umsatzverlust geteilt durch diesen Preis."
             value={monthlyAgentPrice}
             suffix="€"
             onChange={setMonthlyAgentPrice}
@@ -162,21 +164,26 @@ export function RoiCalculator() {
         </div>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-3">
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           label="Betroffene Anrufe / Monat"
           value={numberFmt(result.monthlyAffectedCalls, 1)}
-          hint="Anrufe pro Tag × 22 Arbeitstage × betroffener Anteil."
+          hint="Anrufe pro Tag × 20 Arbeitstage × betroffener Anteil."
         />
         <MetricCard
-          label="Monatliche Problemkosten"
-          value={eur(result.monthlyCostOfProblem)}
-          hint="Betroffene Anrufe × Ø Mandatswert × Abschlussquote."
+          label="Verlorene Mandate / Monat"
+          value={numberFmt(result.monthlyLostMandates, 1)}
+          hint="Betroffene Anrufe × Abschlussquote."
+        />
+        <MetricCard
+          label="Umsatzverlust / Monat"
+          value={eur(result.monthlyRevenueLost)}
+          hint="Verlorene Mandate × Ø Mandatswert."
         />
         <MetricCard
           label="ROI"
           value={result.roi > 0 ? `${numberFmt(result.roi, 1)}×` : "—"}
-          hint={`Monatliche Problemkosten geteilt durch ${eur(result.monthlyPrice)} Agentenpreis.`}
+          hint={`Umsatzverlust geteilt durch ${eur(result.monthlyPrice)} Agentenpreis.`}
         />
       </section>
     </div>
